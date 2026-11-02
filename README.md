@@ -8,6 +8,7 @@ cryptography* lives. This doc records what we learned and the path forward.
 - **Deliverable:** 20–25 min presentation (+5 min Q&A) and a 6-page report (excl. references).
 - **Due:** abstract + team info to `hsxiao@purdue.edu` by **Oct 30**.
 - **Assignment:** see [`CS555 Final Project.pdf`](./CS555%20Final%20Project.pdf) — 16 suggested topics.
+- **New to Wi-Fi?** Start with our primer: [`intro-to-wifi/`](./intro-to-wifi/) — a friendly, illustrated intro that builds from the basics up to Wi-Fi 6.
 
 ---
 
