@@ -2,8 +2,8 @@
 
 This is our background primer. The goal is to understand what Wi-Fi actually *is*,
 what really changes every time a new "Wi-Fi number" comes out, and how we arrive at
-**Wi-Fi 6** — the launch pad for the rest of our project, which then covers the jump
-from **6 to 7** and **Wi-Fi 7** itself.
+**Wi-Fi 6** — the launch pad for the rest of our project. This is **Half 1** of our
+talk; Half 2 covers the security that came with the jump to **Wi-Fi 7**.
 
 No networking background needed. We build up from radio waves, add one idea at a
 time, and finish standing on Wi-Fi 6.
@@ -260,13 +260,11 @@ raw speed.
 ## 8. Where this leads
 
 We now have the full backdrop: radio bands, channels, the connect sequence, the speed
-knobs, the generation history, and Wi-Fi 6 as the endpoint. From here the project
-moves forward to:
+knobs, the generation history, and Wi-Fi 6 as the endpoint. Wi-Fi 7 (802.11be, 2024)
+then adds 320 MHz channels, 4096-QAM and Multi-Link Operation — and makes WPA3 mandatory.
 
-1. **Wi-Fi 6 to Wi-Fi 7** — what the upgrade mandates, especially on the security side.
-2. **Wi-Fi 7 (802.11be)** — Multi-Link Operation, 320 MHz channels, and required WPA3.
-
-Those are covered in the main project README and research notes in the repository root.
+That security upgrade is **Half 2** of our talk:
+[`../part2-wifi7-security/`](../part2-wifi7-security/).
 
 ---
 
