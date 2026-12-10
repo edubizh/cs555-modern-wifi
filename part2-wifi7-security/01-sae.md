@@ -47,7 +47,7 @@
 - Multi-link key hierarchy (→ see `05`)
 
 ## To verify
-- [ ] AKM 24 / SAE-EXT-KEY is what Wi-Fi 7 certification requires, and the exact group → hash mapping.
+- [x] AKM 24 / SAE-EXT-KEY is required for Wi-Fi 7 WPA3-Personal (Meraki and Aruba guides). Exact group → hash mapping still unchecked.
 - [ ] Exact IEEE 802.11-2020/2024 clause numbers for the SAE KDF (the standard is paywalled).
 - [ ] Sign convention for `Element` (RFC 7664 calls it the inverse of `mask · PWE`).
 

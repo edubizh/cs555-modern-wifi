@@ -1,6 +1,6 @@
 # Presentation Outline
 
-20–25 min talk + 5 min Q&A. The report follows the same sections.
+20–25 min talk + 5 min Q&A. The report covers the same material in 8 sections.
 
 ## Opening (~2 min)
 A new Wi-Fi number means faster, and Wi-Fi 7 also made stronger security required.
