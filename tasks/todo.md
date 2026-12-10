@@ -1,6 +1,7 @@
 # To-Do
 
 ## Logistics
+- [ ] Tell Riley GCMP-256 was cut (their research is kept in `part2-wifi7-security/cut/gcmp-256.md` as Q&A backup).
 - [ ] Fill in the presentation date and report due date (README).
 - [ ] Confirm the abstract was sent to hsxiao@purdue.edu and the off-list topic was accepted.
 - [ ] Decide who presents Half 1 vs Half 2 (outline.md).
@@ -9,8 +10,8 @@
 ## Learn + write notes (Half 2)
 Write the plain-English explanation in each file, then check off its "To verify" items.
 - [ ] `01-sae.md`: SAE / Dragonfly, SAE-EXT-KEY
-- [ ] `02-dragonblood-h2e.md`: hunting and pecking, Dragonblood, H2E, Dragondoom
-- [ ] `03-gcmp-256.md`: CCM vs GCM, nonces, replay, performance source
+- [ ] `02-dragonblood.md`: hunting and pecking, side channels, partitioning, downgrades, DoS
+- [ ] `03-h2e.md`: 40-try patch, H2E/SSWU, Dragondoom/Dragonstar
 - [ ] `04-beacon-protection.md`: BIGTK, BIP, demo feasibility
 - [ ] `05-multi-link.md`: MLO key hierarchy, nonce rules
 
@@ -26,7 +27,7 @@ Write the plain-English explanation in each file, then check off its "To verify"
 
 ## Slides
 - [ ] Slide outline from `outline.md`
-- [ ] Diagrams: SAE commit/confirm, hunting and pecking vs H2E, GCM, beacon MIC
+- [ ] Diagrams: SAE commit/confirm, hunting and pecking vs H2E, password partitioning, beacon MIC
 - [ ] Beacon-spoofing demo (or recorded backup)
 - [ ] Rehearse: time each half (~10 min), prep Q&A answers
 

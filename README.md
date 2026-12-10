@@ -18,7 +18,7 @@ The full flow, with timing and who presents what, is in [`outline.md`](./outline
 |---|---|---|
 | **Opening** | A new Wi-Fi number means faster, and Wi-Fi 7 also made stronger security required. | [`outline.md`](./outline.md) |
 | **Half 1 — How Wi-Fi works** | Radio, bands, connecting, generations, and security as a separate track. | [`part1-how-wifi-works/`](./part1-how-wifi-works/) |
-| **Half 2 — Wi-Fi 6 → 7 security** | SAE, Dragonblood → H2E, GCMP-256, beacon protection, multi-link keys, each with its crypto math. | [`part2-wifi7-security/`](./part2-wifi7-security/) |
+| **Half 2 — Wi-Fi 6 → 7 security** | SAE, Dragonblood (the break), H2E (the fix), beacon protection, multi-link keys, each with its crypto math. | [`part2-wifi7-security/`](./part2-wifi7-security/) |
 | **Closing** | Built, broken, fixed. Correct math can still leak through the code. | [`outline.md`](./outline.md) |
 
 ## Repo map

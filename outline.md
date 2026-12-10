@@ -21,8 +21,8 @@ Notes: [`part1-how-wifi-works/`](./part1-how-wifi-works/)
 Notes: [`part2-wifi7-security/`](./part2-wifi7-security/)
 
 1. **SAE:** join without sending your password (Diffie–Hellman plus the password). → [`01-sae.md`](./part2-wifi7-security/01-sae.md)
-2. **Dragonblood → H2E:** timing leaked the password, and constant-time code fixed it. → [`02-dragonblood-h2e.md`](./part2-wifi7-security/02-dragonblood-h2e.md)
-3. **GCMP-256:** stronger, faster encryption that also catches tampering. → [`03-gcmp-256.md`](./part2-wifi7-security/03-gcmp-256.md)
+2. **Dragonblood:** SAE's math was secure, but its code leaked the password through timing. → [`02-dragonblood.md`](./part2-wifi7-security/02-dragonblood.md)
+3. **H2E:** replace the search with a formula, so every password takes the same steps. → [`03-h2e.md`](./part2-wifi7-security/03-h2e.md)
 4. **Beacon protection:** nobody can fake being your router. → [`04-beacon-protection.md`](./part2-wifi7-security/04-beacon-protection.md)
 5. **Multi-link:** several bands share one set of keys. → [`05-multi-link.md`](./part2-wifi7-security/05-multi-link.md)
 
@@ -34,5 +34,6 @@ Built, broken, fixed. Correct math can still leak through the code.
 ## Q&A (5 min)
 Questions we should expect (prep answers in the topic files):
 - Why can't an attacker guess the password offline in SAE but can in WPA2?
-- Why is GCM nonce reuse catastrophic?
+- What encrypts the data after SAE? (CCMP / GCMP-256: backup in `part2-wifi7-security/cut/gcmp-256.md`.)
+- Can a fake AP just accept any password? (No: in SAE's Confirm, the phone checks the AP's proof too.)
 - Does beacon protection stop an evil-twin AP before you join? (No, see `04`.)

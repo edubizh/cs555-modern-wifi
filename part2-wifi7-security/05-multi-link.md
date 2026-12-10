@@ -13,10 +13,13 @@
 - **One pairwise key (PTK)** for all links, derived using the *MLD* MAC addresses (not the
   per-band radio addresses).
 - **Group keys stay per link:** GTK / IGTK / BIGTK are separate for each band.
+- **Background:** each data frame is encrypted with the key plus a **packet number (PN)** that
+  goes up by 1 every frame. The same key + PN must **never** be used twice: the two frames would
+  be scrambled identically (an attacker can compare them to learn the contents), and with GCM the
+  attacker can also forge tags. (More in [`cut/gcmp-256.md`](./cut/gcmp-256.md).)
 - **The hazard:** one AES key now encrypts traffic on several links. If two links ever used the
-  same packet number with the same key, that's **nonce reuse**, which is catastrophic for GCM
-  (see `03`). So the CCMP/GCMP nonce was redefined around the MLD address, with shared PN
-  handling across links.
+  same packet number with the same key, that's **nonce reuse**. So the CCMP/GCMP nonce was
+  redefined around the MLD address, with shared PN handling across links.
 - No peer-reviewed break of MLO exists yet. Known issues are design subtleties (nonce reuse) and
   implementation parser bugs (hostapd CVEs).
 - **Class ties:** key hierarchies, nonce-based encryption, why one key ↔ one nonce space.

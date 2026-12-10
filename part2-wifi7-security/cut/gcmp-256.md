@@ -1,4 +1,8 @@
-# 3. CCMP-128 → GCMP-256 — Encrypting Your Data
+# CCMP-128 → GCMP-256 — Encrypting Your Data
+
+> **Cut from the talk and report (decided 2026-12-10).** Its slot went to a second
+> Dragonblood/H2E section. Kept as **Q&A backup**, e.g. "what encrypts the data after SAE?".
+> Mostly Riley's research.
 
 **One-liner:** stronger, faster encryption that also catches tampering.
 

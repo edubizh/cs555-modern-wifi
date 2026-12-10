@@ -18,7 +18,7 @@
 - **Groups:** elliptic curves (mandatory group 19 = NIST P-256) or MODP (finite-field) groups.
 - **Step 0, password → group element.** Both sides deterministically map the password (plus both
   MAC addresses) to a secret point **PWE** (Password Element). *How* to do this is the whole story
-  of [`02`](./02-dragonblood-h2e.md).
+  of [`02`](./02-dragonblood.md) (the leak) and [`03`](./03-h2e.md) (the fix).
 - **Commit.** Each side picks random `rand`, `mask` and sends:
   - `scalar = (rand + mask) mod r`
   - `Element = −(mask · PWE)`
@@ -43,7 +43,7 @@
 - Dragonfly PAKE
 - Elliptic-curve cryptography
 - Group-dependent hashing
-- H2E (→ see `02`)
+- H2E (→ see `03`)
 - Multi-link key hierarchy (→ see `05`)
 
 ## To verify
