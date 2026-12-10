@@ -1,0 +1,248 @@
+\documentclass[12pt]{article}
+
+% Layout and fonts: matches our CS 592 report style.
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[
+  Extension = .otf,
+  UprightFont = *-regular,
+  BoldFont = *-bold,
+  ItalicFont = *-italic,
+  BoldItalicFont = *-bolditalic]
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{xcolor}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries}{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus 1ex}{1.2ex}
+\usepackage{caption}
+\captionsetup{font=small, labelfont={bf,color=gray}, textfont={color=gray}, skip=10pt}
+\captionsetup[table]{position=top}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, decorations.pathreplacing}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{1.5em}
+\renewcommand{\arraystretch}{1.35}
+\setlength{\tabcolsep}{9pt}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE Breaking and Fixing WPA3:\\[4pt] The Cryptography Behind the Wi-Fi 6 to 7 Upgrade\par}
+  \vspace{1.4em}
+  {\large Eli Dubizh and Riley Noggle\par}
+  \vspace{0.3em}
+  {\large CS 555, Purdue University\par}
+  \vspace{0.6em}
+  {\large Fall 2026\par}
+\end{center}
+\vspace{1.5em}
+
+\section{Introduction}
+
+Most people only think about Wi-Fi when it stops working. Every few years a new version comes out with a higher number, like Wi-Fi 6 in 2019 and Wi-Fi 7 in 2024, and most of what changes is speed. One change in Wi-Fi 7 has nothing to do with speed. Wi-Fi 6 treated the newer WPA3 security as optional in most cases, and Wi-Fi 7 requires it.
+
+At the center of WPA3 is a handshake called SAE. It lets a phone and a router prove they know the same password without ever sending it. In 2019, researchers showed that the first version of SAE leaked the password through timing, and the fix for that leak is now required in Wi-Fi 7. In this paper we explain how SAE works, how it was broken, and how it was fixed. We also briefly cover two other security changes that came with Wi-Fi 7.
+
+This paper is based on the Dragonblood paper, the RFCs that define the handshake and its fix, and what we covered in class.
+
+\section{How Wi-Fi Works}
+
+Wi-Fi is two-way radio between your devices and an access point, which is usually your router. The rules come from a standard called IEEE 802.11, and the Wi-Fi Alliance tests devices and gives out names like Wi-Fi 7. Radio is a broadcast, so anyone nearby can hear every message. That is the reason Wi-Fi needs cryptography at all.
+
+Joining a network takes a few steps, shown in Figure~\ref{fig:join}. First, the device finds the network by listening for beacons, which are short messages the access point broadcasts about ten times a second. Then it authenticates and associates, which means it introduces itself and agrees on settings. Last comes the 4-way handshake, where both sides use a shared master key to make fresh keys for this connection. Only after that is the traffic encrypted. Everything before it, including the handshake itself, can be read by anyone listening.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=3pt, minimum height=1.25cm, text width=2.45cm, align=center, font=\small},
+  >={Stealth[length=2.2mm]}, node distance=0.36cm]
+  \node[box] (d) {Discover\\[-1pt]{\footnotesize\color{gray} beacons}};
+  \node[box, right=of d] (a) {Authenticate\\[-1pt]{\footnotesize\color{gray} SAE in WPA3}};
+  \node[box, right=of a] (s) {Associate\\[-1pt]{\footnotesize\color{gray} settings}};
+  \node[box, right=of s] (h) {Handshake\\[-1pt]{\footnotesize\color{gray} fresh keys}};
+  \node[box, right=of h, fill=gray!15] (t) {Encrypted\\[-1pt] traffic};
+  \draw[->] (d) -- (a);
+  \draw[->] (a) -- (s);
+  \draw[->] (s) -- (h);
+  \draw[->] (h) -- (t);
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}]
+    ([yshift=-4pt]d.south west) -- ([yshift=-4pt]h.south east)
+    node[midway, below=7pt, font=\small] {anyone nearby can read these steps};
+\end{tikzpicture}
+\caption{The steps to join a network. Encryption only starts after the 4-way handshake.}
+\label{fig:join}
+\end{figure}
+
+Security is on a separate track from the Wi-Fi number. The number mostly tells you about speed, while security comes from the Wi-Fi Alliance's WPA program: WPA2 came out in 2004 and WPA3 in 2018. So ``Wi-Fi 7 security'' really means which WPA3 features Wi-Fi 7 makes mandatory.
+
+\section{Why WPA2 Was Not Enough}
+
+In WPA2, the master key comes from just the password and the network name. The authenticate step is an empty formality that accepts everyone, so the password is really checked in the 4-way handshake. The first two handshake messages carry two random numbers in the clear, plus a short proof made from the key.
+
+This makes an offline attack possible. An attacker records one handshake and goes home. They guess a password, compute the master key from the guess and the network name, and use the random numbers from the recording to compute the proof. If it matches the recording, they found the password. If not, they try the next guess. The network never sees any of this, so the only limit is how fast the attacker's computer is. They do not even have to wait for someone to join, since most WPA2 networks let anyone forge a ``disconnect'' message, and the victim's device reconnects right away.
+
+WPA2 also has no forward secrecy. If the password leaks a year later, every recorded session can be decrypted, because every key came from that password. What we need is a way to prove the password that gives an eavesdropper nothing to test guesses against. A protocol that does this is called a password-authenticated key exchange, or PAKE.
+
+\section{SAE}
+
+SAE stands for Simultaneous Authentication of Equals. It comes from the Dragonfly key exchange in RFC 7664, and it is built on Diffie-Hellman from class. Table~\ref{tab:dh} runs Diffie-Hellman with small numbers. Everyone knows the base 5 and the modulus 23. The phone picks the secret 4 and the router picks the secret 3, and neither secret is ever sent. Each side sends 5 raised to its secret, mod 23. Then each side raises the number it received to its own secret.
+
+\begin{table}[h]
+\centering
+\caption{Diffie-Hellman with small numbers. Both sides reach 18, and the secrets never leave the devices.}
+\label{tab:dh}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Step & Phone (secret 4) & Router (secret 3) & Eavesdropper sees \\
+\midrule
+Public start & 5 and 23 & 5 and 23 & 5 and 23 \\
+Mix and send & $5^{4} \bmod 23 = 4$ & $5^{3} \bmod 23 = 10$ & 4 and 10 \\
+Combine & $10^{4} \bmod 23 = 18$ & $4^{3} \bmod 23 = 18$ & no secret to use \\
+Why it matches & $(5^{3})^{4} = 5^{12}$ & $(5^{4})^{3} = 5^{12}$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both sides end up with 18 because both are really computing $5^{12} \bmod 23$. The 10 the phone receives already has the router's secret baked into it, so the phone never needs to learn that secret. The eavesdropper sees 4 and 10, but to get 18 they would have to find the exponent behind one of them. With a modulus of 23 they can just try every power. WPA3 requires support for the elliptic curve P-256, where the secrets are numbers around $2^{256}$, which has 78 digits. Trying them all is not possible.
+
+Plain Diffie-Hellman never checks who is on the other end, so an attacker in the middle could run one exchange with the phone and another with the router. SAE fixes this by making the starting point come from the password. Both sides turn the password and both devices' addresses into a secret point on the curve, called the password element, and use it in place of the public base. In the first round, called Commit, each side sends its mix, hidden with an extra random ``mask'' that cancels out in the math. In the second round, called Confirm, each side sends a short tag computed from the shared result. If the two sides used different passwords, they started from different points, got different results, and the tags do not match. The phone checks the router's tag too, so a fake access point cannot just accept any password.
+
+Now the offline attack from Section 3 fails. To check a guess, an attacker needs the shared result, and getting it means finding one of the random secrets, which is the hard problem we just described. Every guess needs a live connection attempt, which is slow and easy to notice. SAE also gives forward secrecy. The random secrets are deleted after each connection, so learning the password later does not unlock old traffic. The shared result becomes the master key, and the normal 4-way handshake runs on top of it.
+
+\section{Dragonblood}
+
+Before any of that math, both sides have to turn the password into a point on the curve. The original method is called ``hunting and pecking.'' It hashes the password, the two device addresses, and a counter into a number $x$. If $x$ is the first coordinate of some point on the curve, it stops. If not, it adds one to the counter and tries again. About half of all numbers work, so the number of tries depends on the password and the addresses.
+
+In 2019, Mathy Vanhoef and Eyal Ronen showed that this leaks, in a paper called Dragonblood. More tries take more time, so an attacker who times the router's reply learns how many tries the password needed. An attacker running a spy program on the same device can also watch which memory the loop touches. Both are side channels, which means they learn secrets from how the code runs instead of from the messages.
+
+One clue does not reveal the password, but the attacker can collect many. The number of tries depends on the device address too, and anyone can fake a device address. So the attacker connects many times as different fake devices, and each one gives a new clue. Then, at home, they check every password in their dictionary against the clues and cross out the ones that do not match. The paper calls this password partitioning. Table~\ref{tab:partition} shows it with eight candidates.
+
+\begin{table}[h]
+\centering
+\caption{Password partitioning. The router took 3 tries for fake address A and 1 try for fake address B.}
+\label{tab:partition}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Password & Tries with address A & Tries with address B & Still possible? \\
+\midrule
+fluffy & 1 & & no \\
+sunshine & 3 & 1 & \textbf{yes} \\
+dragon & 2 & & no \\
+letmein & 1 & & no \\
+tiger & 3 & 2 & no \\
+hello & 1 & & no \\
+pizza & 2 & & no \\
+matrix & 3 & 4 & no \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two clues took eight candidates down to one. A real dictionary has millions of passwords, but each clue removes a large share, so a few dozen measurements are enough. This brings back offline guessing, which is exactly what SAE was supposed to stop.
+
+Dragonblood found other attacks too. On networks that accept both WPA2 and WPA3, a fake access point can claim to support only WPA2 and get the device to use the weaker handshake. The attackers could also push both sides onto a weaker curve, and they could overload a router by flooding it with expensive handshake requests. None of these broke the math of SAE. They went after the code and the options around it.
+
+\section{Hash-to-Element}
+
+The first patch was to always run the same number of tries, so every password takes the same number of loops. That was not enough. The work inside each try still differed a little, so the memory side channel could still tell which try succeeded, and the extra tries made the handshake slower.
+
+The real fix is called Hash-to-Element, or H2E. Instead of searching, it uses a formula called Simplified SWU, from RFC 9380, that turns any input into a point on the curve in one shot. The formula computes two candidates every time, and the math guarantees at least one of them is on the curve. It then picks the right one in a way that takes the same time either way. There is no loop and no luck, so there is nothing to time. Figure~\ref{fig:h2e} compares the two methods. H2E is required on the 6 GHz band and in Wi-Fi 7.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\small,
+  miss/.style={draw=gray!70, fill=gray!20, minimum size=0.45cm},
+  hit/.style={draw=black, fill=black!75, minimum size=0.45cm},
+  chip/.style={draw, rounded corners=2pt, fill=gray!8, inner sep=3pt, font=\footnotesize},
+  >={Stealth[length=1.8mm]}]
+  \node[font=\small\bfseries, anchor=west] at (-1.9,0.75) {Hunting and pecking};
+  \node[font=\small\bfseries, anchor=west] at (6.3,0.75) {Hash-to-Element};
+  \foreach \pw/\n [count=\i] in {fluffy/1, dragon/2, sunshine/3, matrix/4} {
+    \node[anchor=west] at (-1.9,-\i*0.72) {\texttt{\pw}};
+    \foreach \k in {1,...,\n} {
+      \ifnum\k=\n
+        \node[hit] at (0.25+\k*0.6,-\i*0.72) {};
+      \else
+        \node[miss] at (0.25+\k*0.6,-\i*0.72) {};
+      \fi
+    }
+    \node[anchor=west] at (6.3,-\i*0.72) {\texttt{\pw}};
+    \node[chip] (a\i) at (8.7,-\i*0.72) {hash};
+    \node[chip, right=0.45cm of a\i] (b\i) {formula};
+    \node[chip, right=0.45cm of b\i] (c\i) {pick};
+    \draw[->] (a\i) -- (b\i);
+    \draw[->] (b\i) -- (c\i);
+  }
+  \node[anchor=north west, text width=7cm, font=\footnotesize, color=gray, align=left] at (-1.9,-3.35)
+    {Grey: a miss. Black: lands on the curve.\\ The number of tries depends on the password.};
+  \node[anchor=north west, text width=7cm, font=\footnotesize, color=gray, align=left] at (6.3,-3.35)
+    {The same three steps for every password,\\ so the time is always the same.};
+\end{tikzpicture}
+\caption{Hunting and pecking leaks how many tries a password needs. H2E always does the same work.}
+\label{fig:h2e}
+\end{figure}
+
+H2E also splits the work into two stages. A password token is computed once per network from the password and the network name, and the point for each connection is computed from that token and the two device addresses. The two sides agree to use H2E during the Commit round.
+
+The story did not end there. In 2023, de Almeida Braga and others published Dragondoom, which found cache side channels in real implementations of the handshake, including code that used the new formula. The formula was fine, but the code was not careful enough. Their answer, Dragonstar, rebuilt SAE on HACL*, a cryptography library that is formally verified. That means there is a mathematical proof that the code takes the same steps no matter what the password is, instead of developers just hoping it does.
+
+\section{Beacon Protection and Multi-Link}
+
+Wi-Fi 7 also requires two other changes, which Figure~\ref{fig:other} sums up. The first is beacon protection. Beacons carry the network name, the channel, and the security settings. Before Wi-Fi 7 they had no protection at all, so anyone could broadcast a fake beacon that told devices to switch channels or that claimed the network only supported WPA2. With beacon protection, the access point hands each device a beacon key during the 4-way handshake and adds a tag made with that key to every beacon, along with a counter so old beacons cannot be replayed. Beacons are still readable, because new devices need to read them to find the network. That also shows the limit: a device that has not joined yet has no key, so it cannot spot a fake.
+
+The second is multi-link operation, the main new feature of Wi-Fi 7, where one device uses several bands at once, like 5 GHz and 6 GHz. It runs one handshake for the whole connection, so one pairwise key covers every band, while each band keeps its own group keys. The risk is a classic one from class. The encryption combines the key with a packet number, and if the same key and packet number are ever used twice, the two packets are scrambled the same way and their contents can leak. With one key spread over several bands, Wi-Fi 7 ties this to the device's overall multi-link address and keeps the packet numbers from repeating across bands. So far nobody has published a break of this design.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  card/.style={draw, fill=gray!8, text width=6.6cm, minimum height=2.9cm, align=left, inner sep=9pt, font=\small, anchor=north}]
+  \node[card] (b) {\textbf{Beacon protection}\\[4pt]
+    Every beacon carries a tag\\
+    Joined devices ignore bad tags\\
+    A counter blocks replayed beacons};
+  \node[card, right=0.8cm of b.north east, anchor=north west] {\textbf{Multi-link}\\[4pt]
+    One pairwise key covers every band\\
+    Each band keeps its own group keys\\
+    Packet numbers must never repeat};
+\end{tikzpicture}
+\caption{The two other security changes Wi-Fi 7 requires.}
+\label{fig:other}
+\end{figure}
+
+\section{Conclusion}
+
+Going into this project, we assumed that once WPA3 came out, Wi-Fi security was basically solved. What surprised us is that SAE's math was never the problem. Diffie-Hellman with a password-derived starting point does exactly what it promises. The break came from how the code ran, with a loop that took longer for some passwords than others. That is a weakness that no amount of math on paper would catch.
+
+The fix tells the same story. H2E removed the loop, but Dragondoom showed that real code could still leak, which is why people are moving toward formally verified implementations. After working on this, we see constant-time code as part of the security proof, not an afterthought.
+
+We also noticed how often the weak point was backward compatibility. The downgrade attack works because networks keep WPA2 around for older devices, and Wi-Fi 7 making WPA3 mandatory finally closes that door. While working on this, one of us checked our campus network and found it still running WPA2 Enterprise, so the move is far from finished. Wi-Fi 7 will make it faster, though, since every new Wi-Fi 7 device has to support WPA3.
+
+\clearpage
+\section*{Sources}
+\begingroup
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt}
+\everypar{\hangindent=2em \hangafter=1}
+
+De Almeida Braga, Daniel, et al. ``From Dragondoom to Dragonstar: Side-channel Attacks and Formally Verified Implementation of WPA3 Dragonfly Handshake.'' In \emph{Proceedings of the IEEE European Symposium on Security and Privacy (EuroS\&P)}.
+
+Dubizh, Eli, and Riley Noggle. \emph{CS 555 Final Project Research}. Project repository, GitHub. Our notes, slides, and the sources behind each section.
+
+Faz-Hern\'andez, Armando, et al. ``Hashing to Elliptic Curves.'' \emph{RFC 9380}. IETF.
+
+Harkins, Dan. ``Dragonfly Key Exchange.'' \emph{RFC 7664}. IETF.
+
+IEEE. \emph{IEEE 802.11be-2024}. The Wi-Fi 7 amendment to IEEE 802.11.
+
+Vanhoef, Mathy, and Eyal Ronen. ``Dragonblood: Analyzing the Dragonfly Handshake of WPA3 and EAP-pwd.'' In \emph{Proceedings of the IEEE Symposium on Security and Privacy (S\&P)}.
+
+Vanhoef, Mathy, Prasant Adhikari, and Christina P\"opper. ``Protecting Wi-Fi Beacons from Outsider Forgeries.'' In \emph{Proceedings of the ACM Conference on Security and Privacy in Wireless and Mobile Networks (WiSec)}.
+
+Wi-Fi Alliance. \emph{Wi-Fi CERTIFIED 7}. Program announcement.
+
+\endgroup
+
+\end{document}

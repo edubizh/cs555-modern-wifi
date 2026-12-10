@@ -71,7 +71,7 @@ page("1-sae", f"""
 </tbody></table>
 <div class='row'>
 <div class='box col'><div><b>Only the mixes travel</b>4 and 10 go over the air. The secrets 4 and 3 never do.</div></div>
-<div class='box col'><div><b>Can't be un-mixed</b>Finding the secret from 5<sup>?</sup> mod 23 is easy here, impossible with real 77-digit numbers.</div></div>
+<div class='box col'><div><b>Can't be un-mixed</b>Finding the secret from 5<sup>?</sup> mod 23 is easy here, impossible with real 78-digit numbers.</div></div>
 <div class='box navy col'><div><b>SAE's twist</b>The starting point is made from the password. Wrong password → wrong result → rejected.</div></div>
 </div>
 """)
