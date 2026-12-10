@@ -4,50 +4,40 @@
 Team: Eli Dubizh and Riley Noggle · Purdue CS 555 (Cryptography), Fall 2026
 
 - **Deliverables:** a 20–25 min presentation (+5 min Q&A) and a 6-page report (excluding references).
-- **Abstract:** [`abstract.md`](./abstract.md) (due Oct 30).
-- **Assignment:** [`CS555 Final Project.pdf`](./CS555%20Final%20Project.pdf).
-- **Presentation date:** _TBD — fill in._ · **Report due:** _TBD — fill in._
+- **Abstract:** [`abstract.md`](./abstract.md) · **Assignment:** [`CS555 Final Project.pdf`](./CS555%20Final%20Project.pdf)
+- **Presentation date:** _TBD_ · **Report due:** _TBD_
 
----
+## The talk
 
-## The talk in one screen
-
-The full flow, with timing and who presents what, is in [`outline.md`](./outline.md).
-
-| Part | What it covers | Notes live in |
+| Part | Presenter | What it covers |
 |---|---|---|
-| **Opening** | A new Wi-Fi number means faster, and Wi-Fi 7 also made stronger security required. | [`outline.md`](./outline.md) |
-| **Half 1 — How Wi-Fi works** | Radio, bands, connecting, generations, and security as a separate track. | [`part1-how-wifi-works/`](./part1-how-wifi-works/) |
-| **Half 2 — Wi-Fi 6 → 7 security** | SAE, Dragonblood (the break), H2E (the fix), beacon protection, multi-link keys, each with its crypto math. | [`part2-wifi7-security/`](./part2-wifi7-security/) |
-| **Closing** | Built, broken, fixed. Correct math can still leak through the code. | [`outline.md`](./outline.md) |
+| Opening | — | A new Wi-Fi number means faster, and Wi-Fi 7 also made stronger security required. |
+| Half 1: How Wi-Fi works | Riley | Radio, bands, connecting, generations, and security as a separate track. |
+| Half 2: The security Wi-Fi 6 → 7 added | Eli | SAE, Dragonblood (the break), H2E (the fix), beacon protection, multi-link keys. |
+| Closing | — | Built, broken, fixed. Correct math can still leak through the code. |
+
+Full flow, timing and Q&A prep: [`outline.md`](./outline.md).
 
 ## Repo map
 
 ```
-README.md                    ← you are here: overview + status
-outline.md                   ← the talk: sections, one-liners, timing, owners
-abstract.md                  ← submitted abstract
-CS555 Final Project.pdf      ← assignment
-part1-how-wifi-works/        ← Half 1 notes (Wi-Fi primer, up to Wi-Fi 6)
-part2-wifi7-security/        ← Half 2 notes, one file per topic
-report/report.md             ← 6-page report draft (same sections as the talk)
-tasks/todo.md                ← what's left, checkable
+outline.md              the talk: sections, timing, Q&A
+part1-how-wifi-works/   Half 1 notes (Wi-Fi primer, up to Wi-Fi 6)
+part2-wifi7-security/   Half 2 notes, one file per topic, with sources and "to verify" items
+slides/half2/           Half 2 slide images + the script that renders them
+report/report.md        6-page report draft (same sections as the talk)
+tasks/todo.md           what's left
 ```
-
-**How we work:** learn and write each topic in its notes file first. The report and the slides
-are then built from those notes, so all three stay in sync.
 
 ## Status
 
 | Piece | Status |
 |---|---|
-| Abstract | Done |
-| Half 1 notes (primer) | Done; needs trimming into ~10 min of slides |
-| Half 2 notes | Outlined (Riley's research + our earlier notes); explanations not written |
-| Report | Skeleton only |
-| Slides | Not started |
-
-See [`tasks/todo.md`](./tasks/todo.md) for the full checklist.
+| Abstract | Submitted |
+| Notes (both halves) | Written |
+| Half 2 slides | Done (`slides/half2/`) |
+| Half 1 slides | Riley |
+| Report | Next: skeleton only |
 
 ## Why Wi-Fi 6 → 7 (and not 7 → 8)
 

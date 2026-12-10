@@ -18,7 +18,7 @@ One file per topic, in talk order. Each file has the same layout:
 | 5 | [Multi-link](./05-multi-link.md) | Several bands share one set of keys. |
 
 Dragonblood → H2E is the core of the project, so it gets **two sections**: the break (`02`) and
-the fix (`03`). GCMP-256 was cut on 2026-12-10 to make room (see "Out of scope").
+the fix (`03`).
 
 ## What Wi-Fi 7 mandates (vs. Wi-Fi 6)
 
@@ -35,8 +35,6 @@ the generation. Security is a separate track from the Wi-Fi number; "Wi-Fi 7 sec
 "which WPA3 features Wi-Fi 7 certification requires."
 
 ## Out of scope
-- **CCMP-128 → GCMP-256** (data encryption): cut from the talk and report. Notes kept in
-  [`cut/gcmp-256.md`](./cut/gcmp-256.md) as Q&A backup.
-- **OWE / Enhanced Open** (RFC 8110): encryption on open networks. Mention at most in one line.
-- **WPA3-Enterprise 192-bit mode:** covered only in `cut/gcmp-256.md`.
+- **CCMP-128 → GCMP-256** (data encryption) and WPA3-Enterprise 192-bit mode: cut to focus on SAE.
+- **OWE / Enhanced Open** (RFC 8110): encryption on open networks.
 - **Wi-Fi 8 (802.11bn):** no new crypto. Privacy work is in a separate amendment, 802.11bi.

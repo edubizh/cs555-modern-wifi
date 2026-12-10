@@ -16,7 +16,7 @@
 - **Background:** each data frame is encrypted with the key plus a **packet number (PN)** that
   goes up by 1 every frame. The same key + PN must **never** be used twice: the two frames would
   be scrambled identically (an attacker can compare them to learn the contents), and with GCM the
-  attacker can also forge tags. (More in [`cut/gcmp-256.md`](./cut/gcmp-256.md).)
+  attacker can also forge tags.
 - **The hazard:** one AES key now encrypts traffic on several links. If two links ever used the
   same packet number with the same key, that's **nonce reuse**. So the CCMP/GCMP nonce was
   redefined around the MLD address, with shared PN handling across links.
