@@ -13,14 +13,14 @@ _Adapt from [`../abstract.md`](../abstract.md), shortened to ~150 words._
 _Wi-Fi generations improve speed; Wi-Fi 7 also made WPA3 mandatory. Our question: what
 cryptography came with that, how was it broken, and how was it fixed? Contributions and roadmap._
 
-## 2. Background: How Wi-Fi Works (~1 page)
+## 2. Background: How Wi-Fi Works (~0.75 page)
 _From [`../part1-how-wifi-works/`](../part1-how-wifi-works/). Keep only what Section 3 needs:_
 - 2.1 Wi-Fi, 802.11, access points and clients
 - 2.2 Connecting: scan → authenticate → associate → 4-way handshake
 - 2.3 Generations at a glance (one table, up to Wi-Fi 7)
 - 2.4 Security as a separate track (WPA → WPA2 → WPA3)
 
-## 3. The Security Wi-Fi 6 → 7 Added (~3.5 pages)
+## 3. The Security Wi-Fi 6 → 7 Added (~3.75 pages)
 _Lead with the "what Wi-Fi 7 mandates" table from
 [`../part2-wifi7-security/README.md`](../part2-wifi7-security/README.md)._
 
@@ -28,12 +28,13 @@ _Lead with the "what Wi-Fi 7 mandates" table from
 _From `01-sae.md`. WPA2's offline-dictionary problem → Dragonfly commit/confirm → why offline
 guessing fails → SAE-EXT-KEY in Wi-Fi 7._
 
-### 3.2 Dragonblood and Hash-to-Element (~1 page)
-_From `02-dragonblood-h2e.md`. Hunting and pecking → side channels and password partitioning →
-SSWU-based H2E → Dragondoom/Dragonstar._
+### 3.2 Dragonblood: How SAE Leaked the Password (~1 page)
+_From `02-dragonblood.md`. Hunting and pecking → timing/cache side channels → password
+partitioning → downgrade, weaker-curve and DoS attacks._
 
-### 3.3 From CCMP-128 to GCMP-256 (~0.5 page)
-_From `03-gcmp-256.md`. AEAD, CCM vs GCM, packet-number nonces, replay protection, nonce reuse._
+### 3.3 Hash-to-Element: Fixing the Leak (~0.75 page)
+_From `03-h2e.md`. The 40-iteration patch and why it failed → SSWU-based H2E (constant time,
+required in Wi-Fi 7) → Dragondoom/Dragonstar and formally verified code._
 
 ### 3.4 Beacon Protection (~0.5 page)
 _From `04-beacon-protection.md`. Beacon spoofing → BIGTK + BIP MIC → replay counter → limits._
